@@ -1,105 +1,193 @@
 Suyane Machado — Psicóloga Infantil
-Plataforma de gestão clínica mobile-first (PWA instalável) para cadastro de
-pacientes, evoluções, anamneses, registro diário escolar, relatórios,
-prontuário, agenda e pagamento da equipe — com resumo de relatórios por IA.
-Stack: React + Vite + TypeScript + Tailwind CSS + Framer Motion ·
-Supabase (Auth + Postgres com Row Level Security + Storage) ·
-Vercel (hospedagem + função serverless da IA). Custo zero nos planos gratuitos.
-A marca (nome, logo e paleta) fica em um único arquivo: src/config.ts
-(logo e símbolo em public/).
+Plataforma de gestão clínica mobile-first e instalável como PWA, desenvolvida para apoiar a rotina de uma equipe de psicologia infantil.
 
-Passo a passo para colocar no ar
-1. Criar o projeto no Supabase
-Acesse supabase.com e crie uma conta/projeto.
-Escolha a região South America (São Paulo) — dados de saúde de crianças
-   devem ficar no Brasil (LGPD).
-Guarde a senha do banco em um cofre de senhas (não vai para o código).
-2. Criar as tabelas, RLS e Storage
-No painel do Supabase, abra SQL Editor → New query.
-Cole todo o conteúdo de supabase/schema.sql e clique em Run.
-   Isso cria: profiles, patients, evolutions, anamneses, school_logs,
-   reports, documents, appointments, team_payments, ai_usage,
-   as políticas de Row Level Security (cada terapeuta só acessa os próprios
-   registros), o trigger que cria o perfil no cadastro e o bucket privado
-   documentos com políticas por usuária.
-O SQL é idempotente: rodar de novo não apaga os dados.
-3. Ativar a autenticação
-Authentication → Providers → Email: deixe habilitado
-   (e-mail + senha). Se quiser confirmação por e-mail, mantenha
-   “Confirm email” ligado.
-Depois de publicar na Vercel (passo 5), volte em
-   Authentication → URL Configuration e informe a URL do site como
-   Site URL (e adicione-a em Redirect URLs). É isso que faz o link de
-   “Esqueci minha senha” voltar para o site certo.
-4. Pegar as chaves
-Em Project Settings → API:
-Chave
-Onde vai
-Pode ir para o navegador?
-Project URL
-VITE_SUPABASE_URL
-Sim
-anon public
-VITE_SUPABASE_ANON_KEY
-Sim (a proteção é o RLS)
-service_role
-SUPABASE_SERVICE_ROLE_KEY
-Nunca — só servidor
-Anthropic (console.anthropic.com)
-ANTHROPIC_API_KEY
-Nunca — só servidor
-Veja .env.example.
-5. Publicar na Vercel
-Suba este código para um repositório no GitHub.
-Em vercel.com: Add New → Project e importe o repositório.
-   O framework Vite é detectado automaticamente (npm run build, saída dist).
-Em Settings → Environment Variables, cadastre:
-VITE_SUPABASE_URL
-VITE_SUPABASE_ANON_KEY
-ANTHROPIC_API_KEY (somente servidor)
-SUPABASE_SERVICE_ROLE_KEY (somente servidor)
-Opcional: ANTHROPIC_MODEL e AI_DAILY_LIMIT (padrão: 20 resumos/dia por usuária)
-Faça o Deploy. A função api/summarize.ts vira automaticamente a rota
-   /api/summarize (serverless).
-Volte ao passo 3.2 e informe a URL publicada no Supabase Auth.
-Sem as variáveis VITE_SUPABASE_*, o site abre em modo de
-configuração pendente com uma demonstração somente leitura
-(dados fictícios) — útil para conferir o visual antes de conectar.
-6. Testar o RLS com dois usuários (obrigatório antes de dados reais)
-Crie a conta da Suyane e cadastre um paciente fictício.
-Saia, crie uma segunda conta com outro e-mail e confirme que ela
-   não enxerga o paciente da primeira (lista vazia).
-Teste também: login, recuperação de senha, upload de documento,
-   exportação de relatório em PDF e o Resumir com IA.
-Apague os dados fictícios. Só então cadastre pacientes reais.
+O sistema reúne cadastro de pacientes, prontuários, registros clínicos e escolares, relatórios, agenda e pagamentos. Também inclui uma função de resumo de relatórios com IA.
 
-Rodar localmente
-npm install
-cp .env.example .env   # preencha com as suas chaves
-npm run dev
-Build de produção:
-npm run build
-A função /api/summarize roda na Vercel. Localmente, use vercel dev
-se quiser testar o resumo com IA; sem isso, o restante do site funciona
-normalmente com npm run dev.
-Privacidade (LGPD)
-Dados de saúde de crianças: trate com o mínimo necessário e registre o
-  consentimento do responsável no cadastro do paciente.
-Nenhum dado clínico vai para localStorage — só tema e posição do botão
-  flutuante. A demonstração usa dados fictícios apenas em memória.
-Arquivos ficam em bucket privado, acessados por links assinados
-  temporários, em pastas separadas por usuária.
-O resumo com IA anonimiza nomes/documentos antes do envio, a chave da
-  Anthropic fica só no servidor e há limite diário por usuária.
-  O resumo é um apoio e não substitui o julgamento clínico.
-Na área Privacidade e LGPD do site é possível exportar (JSON) e
-  excluir todos os dados da conta.
-Estrutura
+Tecnologias
+Frontend: React, Vite, TypeScript, Tailwind CSS e Framer Motion
+Backend e dados: Supabase Auth, PostgreSQL, Row Level Security (RLS) e Storage
+IA: função serverless na Vercel integrada à Anthropic
+Hospedagem: Vercel
+Os planos gratuitos dos serviços podem ser suficientes para começar, conforme os limites e as condições vigentes de cada plataforma.
+
+Funcionalidades
+Cadastro e gestão de pacientes
+Prontuário e evoluções clínicas
+Anamneses
+Registro diário escolar
+Relatórios
+Agenda
+Gestão de pagamentos da equipe
+Upload privado de documentos
+Resumo de relatórios com IA
+Instalação como Progressive Web App (PWA)
+Exportação e exclusão dos dados da conta
+Estrutura do projeto
+text
+
+
+api/
+  summarize.ts          # Função serverless para resumo com IA
+
+public/
+  icon-512.png
+  logo-suyane.png
+  manifest.webmanifest
+  simbolo-suyane.png
+  sw.js                 # Service worker
+
 src/
-  config.ts          # marca: nome, logo, paleta (troque aqui)
-  store.tsx          # sessão, dados, CRUD, upload, toasts
-  components/        # modais, formulários, botão flutuante, painel de IA
-  pages/             # acesso, pacientes, registros, agenda, financeiro…
-api/summarize.ts     # função serverless do resumo com IA (Anthropic)
-supabase/schema.sql  # tabelas + RLS + trigger + bucket privado
-public/              # logo, símbolo, manifest PWA, service worker
+  config.ts             # Nome, logo e paleta da marca
+  store.tsx             # Sessão, dados, operações e notificações
+  components/           # Componentes da interface
+  pages/                # Páginas da aplicação
+
+supabase/
+  schema.sql            # Tabelas, políticas, trigger e bucket
+
+.env.example            # Modelo das variáveis de ambiente
+A marca — nome, logo e paleta — é configurada em src/config.ts. Os arquivos de imagem ficam em public/.
+
+Requisitos
+Node.js e npm
+Conta no Supabase
+Conta na Vercel
+Chave da Anthropic, caso queira usar o resumo com IA
+Rodar localmente
+Na pasta do projeto — aquela que contém o arquivo package.json — instale as dependências:
+
+bash
+
+
+npm install
+Crie o arquivo de ambiente a partir do modelo:
+
+bash
+
+
+cp .env.example .env
+No Windows PowerShell, use:
+
+powershell
+
+
+Copy-Item .env.example .env
+Preencha o .env com as variáveis necessárias e inicie o servidor local:
+
+bash
+
+
+npm run dev
+Para gerar a versão de produção:
+
+bash
+
+
+npm run build
+A função /api/summarize é executada como função serverless na Vercel. Para testá-la localmente, use vercel dev. O restante da aplicação pode ser executado com npm run dev.
+
+Configuração do Supabase
+1. Criar o projeto
+Crie um projeto no Supabase. Para dados de saúde de crianças, prefira a região South America (São Paulo).
+
+Guarde a senha do banco em um gerenciador de senhas. Ela não deve ser adicionada ao código nem enviada ao GitHub.
+
+2. Criar as tabelas e configurar o Storage
+No painel do Supabase, abra SQL Editor → New query e execute o conteúdo de:
+
+text
+
+
+supabase/schema.sql
+O arquivo configura as tabelas, as políticas de Row Level Security (RLS), o trigger de criação de perfil e o bucket privado para documentos.
+
+3. Ativar a autenticação
+Em Authentication → Providers, habilite o provedor Email para autenticação com e-mail e senha.
+
+Se a confirmação por e-mail estiver habilitada, configure as URLs depois de publicar o site:
+
+Acesse Authentication → URL Configuration.
+Informe a URL publicada em Site URL.
+Adicione a URL em Redirect URLs.
+Isso permite que links como o de recuperação de senha retornem ao endereço correto da aplicação.
+
+4. Configurar as variáveis de ambiente
+Em Project Settings → API, obtenha a URL do projeto e a chave pública anon. Use também o arquivo .env.example como referência.
+
+
+
+
+Variável	Onde obter	Exposição
+VITE_SUPABASE_URL	Supabase: Project URL	Pode ser usada no navegador
+VITE_SUPABASE_ANON_KEY	Supabase: chave anon	Pode ser usada no navegador; o acesso deve ser protegido por RLS
+SUPABASE_SERVICE_ROLE_KEY	Supabase: chave service_role	Somente no servidor
+ANTHROPIC_API_KEY	Console da Anthropic	Somente no servidor
+ANTHROPIC_MODEL	Configuração opcional	Opcional
+AI_DAILY_LIMIT	Configuração opcional	Opcional; padrão de 20 resumos por dia por usuária
+Nunca exponha SUPABASE_SERVICE_ROLE_KEY ou ANTHROPIC_API_KEY no navegador ou no repositório. Não envie o arquivo .env para o GitHub.
+
+Publicar na Vercel
+Envie o código para um repositório no GitHub.
+Na Vercel, selecione Add New → Project e importe o repositório.
+Confirme as configurações de build. O Vite normalmente é detectado automaticamente:
+Comando de build: npm run build
+Diretório de saída: dist
+Em Settings → Environment Variables, cadastre as variáveis necessárias:
+VITE_SUPABASE_URL
+VITE_SUPABASE_ANON_KEY
+ANTHROPIC_API_KEY
+SUPABASE_SERVICE_ROLE_KEY
+Opcionalmente, ANTHROPIC_MODEL e AI_DAILY_LIMIT
+Faça o deploy.
+Configure a URL publicada na seção de autenticação do Supabase, conforme descrito acima.
+Na Vercel, api/summarize.ts é disponibilizada como a rota /api/summarize.
+
+Sem as variáveis VITE_SUPABASE_*, o site abre em modo de configuração pendente, com uma demonstração somente de leitura e dados fictícios.
+
+Enviar alterações para o GitHub
+Na pasta do projeto, confira o estado do repositório e envie as alterações:
+
+bash
+
+
+git status
+git add .
+git commit -m "Atualiza aplicação"
+git push -u origin main
+Se o GitHub informar que o repositório remoto tem alterações que ainda não existem localmente, atualize sua cópia antes de enviar:
+
+bash
+
+
+git pull --rebase origin main
+git push -u origin main
+Se houver conflitos, resolva-os nos arquivos indicados pelo Git, marque os arquivos como resolvidos e continue o rebase:
+
+bash
+
+
+git add .
+git rebase --continue
+git push -u origin main
+Se o Git informar que as histórias dos repositórios são independentes, não use git push --force sem antes confirmar que não vai sobrescrever alterações importantes do repositório remoto.
+
+Testes antes de usar dados reais
+Antes de cadastrar pacientes reais:
+
+Crie a conta da profissional e cadastre um paciente fictício.
+Saia e entre com uma segunda conta.
+Confirme que a segunda conta não consegue visualizar os dados da primeira.
+Teste login, recuperação de senha, upload de documentos e exportação de relatórios.
+Teste o resumo com IA, se estiver configurado.
+Apague os dados fictícios antes de iniciar o uso real.
+Privacidade e LGPD
+Cadastre somente os dados necessários e registre o consentimento do responsável.
+As políticas RLS devem restringir os registros de cada usuária.
+Os documentos ficam em um bucket privado e são acessados por links temporários assinados.
+A chave da Anthropic e a chave service_role devem permanecer no servidor.
+O resumo com IA anonimiza nomes e documentos antes do envio, conforme a implementação do projeto. Ele serve como apoio e não substitui o julgamento clínico.
+A demonstração utiliza dados fictícios em memória.
+A aplicação permite exportar os dados da conta em JSON e solicitar sua exclusão pela área Privacidade e LGPD.
+Não cadastre dados reais antes de testar as permissões com contas distintas.
+Licença
+Defina uma licença para o projeto antes de permitir que terceiros reutilizem ou distribuam o código.
