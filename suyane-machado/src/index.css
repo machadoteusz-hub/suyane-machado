@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base acolhedora da marca, com contraste nos dois temas. */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+body {
+  @apply bg-nude text-cacau antialiased;
+  font-family: 'Quicksand', 'Nunito', system-ui, sans-serif;
+}
+.dark body { @apply bg-[#241610] text-[#F7EBE7]; }
+
+.card {
+  @apply rounded-4xl bg-white/80 shadow-[0_10px_35px_rgba(185,112,61,0.14)] backdrop-blur;
+}
+.dark .card { @apply bg-[#332016]/90 shadow-black/30; }
+
+.input {
+  @apply w-full rounded-2xl border border-rosa bg-white px-4 py-3 text-[15px] outline-none transition focus:border-terracota focus:ring-2 focus:ring-terracota/30;
+}
+.dark .input { @apply border-[#5a3a26] bg-[#2b1a10] text-[#F7EBE7]; }
+
+.label { @apply mb-1 block text-sm font-semibold; }
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#9c5a2e] px-5 py-3 font-bold text-white shadow-lg shadow-terracota/30 transition hover:bg-terracota active:scale-[0.98] disabled:opacity-60;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-rosa bg-white/70 px-4 py-2.5 font-semibold transition hover:border-argila active:scale-[0.98];
+}
+.dark .btn-ghost { @apply border-[#5a3a26] bg-[#332016]; }
+
+.chip { @apply inline-flex items-center gap-1 rounded-full bg-rosa/70 px-3 py-1 text-xs font-bold text-[#7a4520]; }
+.dark .chip { @apply bg-[#4a2c1a] text-rosa; }
+
+/* Formas suaves flutuando no fundo das telas de acesso. */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-22px) scale(1.05); }
+}
+.blob { animation: floaty 9s ease-in-out infinite; }
+.blob-slow { animation: floaty 14s ease-in-out infinite reverse; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 10px 30px rgba(185,112,61,.45); }
+  50% { transform: scale(1.06); box-shadow: 0 14px 42px rgba(207,143,114,.65); }
+}
+.fab-breathe { animation: breathe 3.2s ease-in-out infinite; }
+
+/* Respeitar quem prefere menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Impressão/PDF de relatórios: só o conteúdo do relatório. */
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; inset: 0; padding: 24px; }
+}
