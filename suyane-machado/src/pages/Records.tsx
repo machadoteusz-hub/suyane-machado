@@ -292,7 +292,8 @@ function DocumentUpload({ open, onClose, patients, defaultPatient, onUpload }: {
 
 /** Anamnese estruturada com salvamento automático de rascunho no banco. */
 export function AnamnesisPage({ patientId }: { patientId?: string }) {
-  const { data, save, demo, toast } = useStore();
+  const { data, save, toast } = useStore();
+  const demo = false;
   const [selected, setSelected] = useState(patientId ?? '');
   const [values, setValues] = useState<Record<string, string>>({});
   const [status, setStatus] = useState('');

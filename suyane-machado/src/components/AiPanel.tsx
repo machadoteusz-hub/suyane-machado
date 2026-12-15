@@ -16,7 +16,8 @@ export function AiPanel({ open, onClose, initialText, names, onSave }: {
   names: string[];
   onSave?: (summary: string) => Promise<void>;
 }) {
-  const { session, demo, toast } = useStore();
+  const { session, toast } = useStore();
+  const demo = false;
   const [text, setText] = useState('');
   const [seed, setSeed] = useState('');
   const [result, setResult] = useState('');

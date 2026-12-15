@@ -31,7 +31,7 @@ function useTheme() {
 }
 
 export default function App() {
-  const { loading, profile, demo, data, signOut, patientName } = useStore();
+  const { loading, profile, data, signOut, patientName } = useStore();
   const { dark, toggle } = useTheme();
   const [route, setRoute] = useState<Route>('inicio');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,7 +67,7 @@ export default function App() {
     );
   }
 
-  // Rotas protegidas: sem login (ou demonstração), só a tela de acesso.
+  // Rotas protegidas: sem login, só a tela de acesso.
   if (!profile) return (<><AuthPage /><Toasts /></>);
 
   const menuItem = (r: Route, label: string, icon: React.ReactNode) => (
@@ -109,11 +109,6 @@ export default function App() {
             {dark ? <Sun size={19} /> : <Moon size={19} />}
           </button>
         </div>
-        {demo && (
-          <p className="bg-[#9c5a2e] px-4 py-1.5 text-center text-xs font-bold text-white">
-            Demonstração somente leitura — dados fictícios. Crie sua conta para cadastrar e editar.
-          </p>
-        )}
       </header>
 
       {/* Menu lateral (hambúrguer) */}

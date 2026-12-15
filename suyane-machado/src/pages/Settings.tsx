@@ -6,7 +6,8 @@ import { brand } from '../config';
 import type { TableName } from '../types';
 
 export function PrivacyPage() {
-  const { data, profile, demo, remove, signOut, toast } = useStore();
+  const { data, profile, remove, signOut, toast } = useStore();
+  const demo = false;
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const exportData = () => {
